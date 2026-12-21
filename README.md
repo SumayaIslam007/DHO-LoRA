@@ -1,12 +1,20 @@
 # DHO-LoRA: breast ultrasound lesion segmentation on unseen scanners
 
-This repository holds the code for the paper *DHO-LoRA* (under preparation). It covers training, calibration, evaluation and the paper figures.
+This repository holds the code for the paper *DHO-LoRA* (under preparation). It covers training, calibration and evaluation.
 
 **Question.** A segmentation model is trained on breast ultrasound images from a few hospitals. When it is used on a scanner it has never seen, is it still accurate? And can we trust how confident it says it is?
 
 **Method.** A frozen DINOv2 ViT-B/14 encoder is adapted with LoRA (rank 8 on the query and value weights of all 12 blocks) and paired with a light decoder. Only 3.01 M of 89.6 M parameters are trained (3.4 %).
 
 DHO-LoRA is an ensemble of three such models. Each member is trained with one source dataset held out. Its temperature is then fitted on that held-out dataset, so every member learns how confident it may be on a scanner it does not know. The ensemble's Soft Dice Confidence (SDC) is then used to accept a prediction or refer the scan to a radiologist.
+
+## Workflow
+
+![Workflow of the study](figures/fig1_workflow.png)
+
+## Architecture
+
+![Architecture of DHO-LoRA](figures/fig2_architecture.png)
 
 ## Datasets
 
@@ -36,7 +44,7 @@ All five datasets are public under CC BY 4.0. They are **not** included here; th
 |---|---|
 | `notebook/DHO-LoRA_full_code.ipynb` | All the code, in the order it runs, with the outputs of the real runs. It covers setup, datasets, image preparation, the split, the models, training, evaluation, repeated runs, leave-one-dataset-out runs, extra baselines, and the tables for the paper. |
 | `scripts/` | Steps 9b to 9e as separate files (the same code as those notebook cells): leave-one-dataset-out evaluation, the full fine-tuning baseline, nnU-Net, and the evaluation of the extra baselines. |
-| `figures_code/` | Code that draws the paper figures (workflow and architecture). |
+| `figures/` | The workflow and architecture figures of the paper. |
 | `results/` | Result files: `results_lodo.json` (leave-one-dataset-out results), the dataset summary, the training cost, the image perturbations used, and `training_logs.json` with the training log of 16 of the runs (epochs, loss, validation Dice). |
 
 ## How to run
@@ -47,12 +55,6 @@ All five datasets are public under CC BY 4.0. They are **not** included here; th
 4. After training, run Steps 7 to 11 one by one for the evaluation and the paper tables.
 
 The scripts in `scripts/` are meant to be run inside the same Colab session, after Steps 1 to 6, because they use its functions and folders.
-
-The figure scripts run on a normal computer:
-
-```
-python figures_code/draw_architecture.py <npz with scans X and probabilities P> <output folder>
-```
 
 ## Requirements
 
