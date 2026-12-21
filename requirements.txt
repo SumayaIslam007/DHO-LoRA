@@ -1,0 +1,9 @@
+torch
+torchvision
+numpy
+scipy
+pandas
+opencv-python
+segmentation-models-pytorch
+nnunetv2
+matplotlib

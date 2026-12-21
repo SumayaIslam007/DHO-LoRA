@@ -1,0 +1,10 @@
+# datasets, weights and predictions are not stored in the repository
+datasets/
+*.zip
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.npy
+__pycache__/
+.ipynb_checkpoints/
