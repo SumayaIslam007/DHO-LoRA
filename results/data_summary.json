@@ -1,0 +1,75 @@
+{
+ "BUS-BRA": {
+  "n": 1875,
+  "groups": 1064,
+  "labels": {
+   "benign": 1268,
+   "malignant": 607
+  },
+  "devices": {
+   "GE Logiq 7 @10-14MHz": 902,
+   "GE Logiq 5 @10-12MHz": 809,
+   "Toshiba Aplio 300 @12-14 MHz": 139,
+   "U-Systems @10-14MHz": 25
+  },
+  "lesion_area_frac_mean": 0.08658963498622589,
+  "empty_masks": 0,
+  "mean_hw": [
+   391.2512,
+   321.3104
+  ]
+ },
+ "BUSI_WHU": {
+  "n": 927,
+  "groups": 816,
+  "labels": {
+   "0": 560,
+   "1": 367
+  },
+  "lesion_area_frac_mean": 0.06660315227517898,
+  "empty_masks": 0,
+  "mean_hw": [
+   394.6752966558792,
+   459.85652642934195
+  ]
+ },
+ "BUS-UC": {
+  "n": 811,
+  "labels": {
+   "malignant": 453,
+   "benign": 358
+  },
+  "lesion_area_frac_mean": 0.14556786496594737,
+  "empty_masks": 1,
+  "mean_hw": [
+   255.99260172626387,
+   256.0
+  ]
+ },
+ "BUS-UCLM": {
+  "n": 683,
+  "groups": 38,
+  "labels": {
+   "Normal": 419,
+   "Benign": 174,
+   "Malignant": 90
+  },
+  "empty_masks": 419,
+  "lesion_area_frac_mean": 0.07580529720956987,
+  "mean_hw": [
+   603.7071742313324,
+   852.7379209370424
+  ]
+ },
+ "BrEaST": {
+  "n": 252,
+  "cases_total": 256,
+  "other_masks": 14,
+  "lesion_area_frac_mean": 0.06744007649547423,
+  "empty_masks": 0,
+  "mean_hw": [
+   522.6190476190476,
+   619.5515873015873
+  ]
+ }
+}

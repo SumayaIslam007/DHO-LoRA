@@ -1,0 +1,18 @@
+{
+ "LoRA": {
+  "ms_per_image": 14.592040499962877,
+  "peak_mem_mb": 384.14208984375,
+  "gflops": 118.5702912,
+  "params_total": 89596481,
+  "params_trainable": 3012929,
+  "device": "Tesla T4"
+ },
+ "U-Net": {
+  "ms_per_image": 9.499420999986796,
+  "peak_mem_mb": 199.7734375,
+  "gflops": 29.546643456,
+  "params_total": 24436369,
+  "params_trainable": 24436369,
+  "device": "Tesla T4"
+ }
+}
