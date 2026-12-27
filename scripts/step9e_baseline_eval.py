@@ -141,8 +141,12 @@ def load_run(folder, tag):
 
 choice = json.load(open(BASE + '/full_choice.json'))
 FULL_TAGS = [f"full-{choice['chosen']}_all_s{s}" for s in range(3)]
-missing = [t for t in FULL_TAGS + ['nnunet_all_s0'] if not os.path.exists(f'{BASE}/{t}/done.json')]
+missing = [t for t in FULL_TAGS if not os.path.exists(f'{BASE}/{t}/done.json')]
 assert not missing, f'these runs are not finished: {missing}'
+# nnU-Net (step 9d) is optional: without it the cell evaluates full fine-tuning only. When 9d is finished later,
+# I run this cell again and the nnU-Net rows are added (results_baselines.json is simply written again).
+HAVE_NN = os.path.exists(f'{BASE}/nnunet_all_s0/done.json')
+print('nnU-Net found' if HAVE_NN else 'nnU-Net (step 9d) is not finished yet: only full fine-tuning is evaluated', flush=True)
 val_Y = {d: SPL[d]['Y'][SPL[d]['val']] for d in SOURCES}
 test_Y = {'ID': np.concatenate([SPL[d]['Y'][SPL[d]['test']] for d in SOURCES]), **{d: SPL[d]['Y'] for d in TARGETS}}
 groups = {'ID': np.concatenate([np.char.add(d + '/', SPL[d]['group'][SPL[d]['test']].astype(str)) for d in SOURCES]),
@@ -158,10 +162,12 @@ dho = [load_run('runs', f'lora_ho-{h}_s0') for h in SOURCES]
 for h, m in zip(SOURCES, dho):
     m['T_HO'] = fit_T_lodo([(m['L'][f'{h}__val'], val_Y[h])])
 full = [load_run('runs_baselines', t) for t in FULL_TAGS]
-nnu = load_run('runs_baselines', 'nnunet_all_s0')
+nnu = load_run('runs_baselines', 'nnunet_all_s0') if HAVE_NN else None
 
 SYSTEMS = {}
 for lab, m in (('U-Net', unet[0]), ('nnU-Net', nnu), ('Full FT', full[0]), ('LoRA', lora[0])):
+    if m is None:
+        continue
     SYSTEMS[f'{lab}|single|none'] = ([m], [1.0])
     SYSTEMS[f'{lab}|single|ID-TS'] = ([m], [m['T_ID']])
 for lab, ms in (('Full FT', full), ('LoRA', lora)):
@@ -170,9 +176,11 @@ SYSTEMS['LoRA|DHO3|HO-TS'] = (dho, [m['T_HO'] for m in dho])
 PAIRS_BASE = [('LoRA|single|ID-TS', 'Full FT|single|ID-TS'), ('LoRA|single|ID-TS', 'nnU-Net|single|ID-TS'),
               ('LoRA|seed-ens3|ID-TS', 'Full FT|seed-ens3|ID-TS'),
               ('LoRA|DHO3|HO-TS', 'Full FT|seed-ens3|ID-TS'), ('LoRA|DHO3|HO-TS', 'nnU-Net|single|ID-TS')]
+PAIRS_BASE = [(a, b) for a, b in PAIRS_BASE if a in SYSTEMS and b in SYSTEMS]  # without nnU-Net its pairs are left out
+NEW = full + ([nnu] if HAVE_NN else [])
 
 BASES = dict(choice=choice, systems={k: {} for k in SYSTEMS}, paired={}, seeds={}, normal_fp_rate={},
-             temperatures={m['tag']: m['T_ID'] for m in full + [nnu]})
+             nnunet_included=HAVE_NN, temperatures={m['tag']: m['T_ID'] for m in NEW})
 for e in test_Y:
     S = {k: score([logits(m, e) for m in ms], T, test_Y[e]) for k, (ms, T) in SYSTEMS.items()}
     print(f'\n{e}\n{"":26s}  Dice %     gap    ECE   AURC')
@@ -183,7 +191,7 @@ for e in test_Y:
         BASES['paired'].setdefault(f'{a} vs {b}', {})[e] = compare(S[a], S[b], groups[e])
     for lab, ms in (('Full FT', full), ('LoRA', lora), ('U-Net', unet)):
         BASES['seeds'].setdefault(lab, {})[e] = [float(dice_np(logits(m, e) > 0, test_Y[e] > 0).mean()) for m in ms]
-for m in full + [nnu]:  # share of lesion-free images on which more than 0.5 % of the pixels are marked
+for m in NEW:  # share of lesion-free images on which more than 0.5 % of the pixels are marked
     n = m['L']['BUS-UCLM__normal']
     BASES['normal_fp_rate'][m['tag']] = float(((n > 0).reshape(len(n), -1).mean(1) > 0.005).mean())
 
