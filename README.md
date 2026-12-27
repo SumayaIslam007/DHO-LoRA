@@ -43,9 +43,9 @@ All five datasets are public under CC BY 4.0. They are **not** included here; th
 | Folder | What is inside |
 |---|---|
 | `notebook/DHO-LoRA_full_code.ipynb` | All the code, in the order it runs, with the outputs of the real runs. It covers setup, datasets, image preparation, the split, the models, training, evaluation, repeated runs, leave-one-dataset-out runs, extra baselines, and the tables for the paper. |
-| `scripts/` | Steps 9b to 9e as separate files (the same code as those notebook cells): leave-one-dataset-out evaluation, the full fine-tuning baseline, nnU-Net, and the evaluation of the extra baselines. |
+| `scripts/` | Steps 9b to 9f as separate files (the same code as those notebook cells): leave-one-dataset-out evaluation, the full fine-tuning baseline, nnU-Net (not finished, no results used), the evaluation of the extra baselines, and the extra analyses. |
 | `figures/` | The workflow and architecture figures of the paper. |
-| `results/` | Result files: `results_lodo.json` (leave-one-dataset-out results), the dataset summary, the training cost, the image perturbations used, and `training_logs.json` with the training log of 16 of the runs (epochs, loss, validation Dice). |
+| `results/` | Result files: `results.json` (main results), `results_lodo.json` (leave-one-dataset-out results), `results_baselines.json` (full fine-tuning), `results_extra.json` (boundary accuracy, lesion-free images and near-duplicate check), the dataset summary, the training cost, the image perturbations used, and `training_logs.json` with the training log of 16 of the runs (epochs, loss, validation Dice). |
 
 ## How to run
 
